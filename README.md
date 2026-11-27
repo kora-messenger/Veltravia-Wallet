@@ -100,6 +100,14 @@ The Perps tab is the real Perps home (Trust parity), no longer the educational p
 - **Deposit / Withdraw screen** (`PerpsDepositScreen`): moves stablecoin between the main wallet and Perps; Max button, amount validated against the source balance, over-limit message. Real settlement goes through `api.veltraviawallet.com` once the Wallet Core signing bridge ships.
 - **Header and lists:** history and gear circles on the left, centered "Perps", search on the right. Sections Popular, New, Crypto, Stocks, Forex and Meme, each row a logo, symbol, leverage pill, 24h volume, a green/red sparkline, price and 24h change, with Trust's price precision. Floating green Long / red Short pills sit above the tab bar. Market data is a local dataset (`perpsMarkets.ts`) pending the backend feed.
 
+### The delete key uses the supplied backspace art (27 Nov 2026)
+
+- **Asset** — `assets/brand/backspace.png`, from the supplied 512×512 artwork: the key shape with its X, normalised to white-on-alpha on a 384 px square, 9 KB, bundled. The X in that art is a *transparent hole* in the shape, not a second colour, so one `tintColor` colours the whole glyph and the X reads as the surface behind it.
+- **Size** — padded to 0.826 of the icon box, the width the old drawn path had (x 3..21 plus its 1.8 stroke) and the same 1.25:1 key ratio, so the keypad's weight is unchanged.
+- **Where** — `BackspaceIcon` now draws the bitmap, so every keypad that used it does (passcode lock screen, onboarding passcode, AI passcode sheet, Buy, Perps Withdraw). It gained an optional `opacity` prop.
+- **15% black** — both passcode keypads (lock screen and onboarding) draw it at `#000000` with `opacity 0.15`, as asked. Dark mode flips to 15% white because 15% black on `#02070E` is invisible. Worth knowing: on white that lands at about #D9D9D9, roughly 1.4:1 against the background, so it is deliberately almost invisible; 30-40% would be the legible floor if it reads as missing.
+- Tests: `__tests__/backspaceKey.test.tsx` (4) — the keypad asks for `#000000` at 0.15, it renders as an image, and the asset keeps the X hole and white ink (a flattened silhouette would have no interior transparency). Suite: 674 green.
+
 ### Biometric prompt copy and the lock screen (27 Nov 2026)
 
 - **"Unlock your wallet" shown twice.** The OS biometric sheet renders `subtitle` and `description` as two separate rows, and `promptBiometrics` was handing Android the same string in both. The prompt now sets `title` + `subtitle` + `cancel` only, so the sheet reads "Veltravia Wallet" / "Unlock your wallet" / "Use passcode", once each. All callers (lock screen, wallet lock sheet, transfer confirmation, onboarding, pairing) share the one function, so the fix covers every prompt.

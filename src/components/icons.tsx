@@ -28,6 +28,7 @@ const INFINITY_ASSET = require('../../assets/brand/infinity.png');
 const MARKETS_ASSET = require('../../assets/brand/markets.png');
 const TRENDING_ASSET = require('../../assets/brand/trending.png');
 const HOME_ASSET = require('../../assets/brand/home.png');
+const BACKSPACE_ASSET = require('../../assets/brand/backspace.png');
 
 interface IconProps {
   size?: number;
@@ -748,11 +749,27 @@ export const FingerprintIcon = ({ size = 24, color = '#000' }: IconProps) => (
   />
 );
 
-export const BackspaceIcon = ({ size = 24, color = '#000', strokeWidth = 1.8 }: IconProps) => (
-  <Svg {...base(size)}>
-    <Path d="M9 5h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-6-7 6-7z" {...stroke(color, strokeWidth)} />
-    <Path d="M12.5 9.5l5 5m0-5l-5 5" {...stroke(color, strokeWidth)} />
-  </Svg>
+/**
+ * Delete key (Ijezie, 27 Nov 2026): the supplied backspace artwork replaces the
+ * drawn outline. The key shape with its X is one glyph — the X is a transparent
+ * hole in the shape, so a single tint colours the whole thing and the X reads
+ * as the surface behind it. Padded to 0.826 of the box, the width the old path
+ * had (x 3..21 with its 1.8 stroke) and 1.25:1 like it.
+ *
+ * `opacity` exists because the passcode keypads draw this key at 15% (Ijezie
+ * asked for a very quiet delete key there); everything else leaves it at 1.
+ */
+export const BackspaceIcon = ({
+  size = 24,
+  color = '#000',
+  opacity = 1,
+}: IconProps & { opacity?: number }) => (
+  <Image
+    source={BACKSPACE_ASSET}
+    accessibilityIgnoresInvertColors
+    resizeMode="contain"
+    style={{ width: size, height: size, tintColor: color, opacity }}
+  />
 );
 
 /* ---------------- recovery methods + onboarding art ---------------- */
