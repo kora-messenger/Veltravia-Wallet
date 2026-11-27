@@ -13,7 +13,7 @@
  * key. Closing the sheet cancels the session.
  */
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { View, Text, Pressable, StyleSheet, ScrollView, StatusBar } from 'react-native';
+import { View, Text, Pressable, StyleSheet, ScrollView, StatusBar, Platform } from 'react-native';
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 import Svg, { Defs, LinearGradient as SvgGradient, Stop, Text as SvgText } from 'react-native-svg';
 import GlowCorners, { GLOW_FROM, GLOW_TO } from './GlowCorners';
@@ -22,6 +22,7 @@ import { useTheme } from '../theme/ThemeProvider';
 import QrCode from './QrCode';
 import PairDeviceIntro from './PairDeviceIntro';
 import AppModal from './AppModal';
+import { resolveTopInset } from '../core/ui/topInset';
 import { ensureGroup, getGroup } from '../core/security/walletGroup';
 import { authenticateForPairing, pairingAuthOptions } from '../core/security/pairingAuth';
 import PasscodeConfirmSheet from '../screens/ai/PasscodeConfirmSheet';
@@ -55,6 +56,10 @@ export default function PairingCodeSheet({
   const { theme } = useTheme();
   // Safe when the host has no provider (modals, tests): fall back to a phone-ish inset.
   const insets = React.useContext(SafeAreaInsetsContext) ?? { top: 24, bottom: 16, left: 0, right: 0 };
+  // This screen lives in a native Modal, where the safe-area context can report
+  // top: 0 on Android and the back arrow ends up under the clock (Ijezie,
+  // 27 Nov 2026). The status bar's own height is the honest floor.
+  const topInset = resolveTopInset(insets.top, Platform.OS, StatusBar.currentHeight);
   const [session, setSession] = useState<HostSession | null>(null);
   const [now, setNow] = useState(Date.now());
   const [phase, setPhase] = useState<Phase>('locked');
@@ -64,27 +69,57 @@ export default function PairingCodeSheet({
   const [keypad, setKeypad] = useState(false);
   const [authNote, setAuthNote] = useState<string | null>(null);
   const cancelled = useRef(false);
+  const minting = useRef(false);
 
+  /**
+   * Mint a pairing code and keep the sheet live.
+   *
+   * A code that runs out is not an error: the owner is looking at a live sheet,
+   * so the loop quietly mints the next one (Ijezie, 27 Nov 2026 — "it's supposed
+   * to automatically generate a new one, not show that the code expired").
+   * The `expired` phase now means only one thing: we could not mint at all.
+   */
   const mint = useCallback(async () => {
+    if (minting.current) return;
+    minting.current = true;
     cancelled.current = false;
-    await ensureGroup();
-    const s = await startPairingSession();
-    setSession(s);
-    setJoiner(null);
-    setPhase('waiting');
-    setNow(Date.now());
-    // Wait for a joiner; ends on join, expiry or cancel.
-    const result = await waitForJoiner();
-    if (cancelled.current) return;
-    if (result.status === 'joined') {
-      setJoiner({ pub: result.joinerPub, code: result.safetyNumber });
-      setPhase('confirm');
-    } else if (result.status === 'expired') {
-      setPhase('expired');
-      setSession(null);
-    } else if (result.status === 'cancelled') {
-      setPhase('expired');
-      setSession(null);
+    try {
+      await ensureGroup();
+      let instantStreak = 0;
+      while (!cancelled.current) {
+        const startedAt = Date.now();
+        const s = await startPairingSession();
+        if (cancelled.current) return;
+        setSession(s);
+        setJoiner(null);
+        setPhase('waiting');
+        setNow(Date.now());
+        const result = await waitForJoiner();
+        if (cancelled.current) return;
+        if (result.status === 'joined') {
+          setJoiner({ pub: result.joinerPub, code: result.safetyNumber });
+          setPhase('confirm');
+          return;
+        }
+        if (result.status === 'cancelled') return;
+        // expired → round again, silently. Three codes in a row that die
+        // instantly (bad clock, relay hiccup) must not spin the loop, so give
+        // it a beat before the next one.
+        const lived = Date.now() - startedAt;
+        instantStreak = lived < 500 ? instantStreak + 1 : 0;
+        if (instantStreak >= 3) {
+          instantStreak = 0;
+          await new Promise<void>((r) => { setTimeout(() => r(), 800); });
+          if (cancelled.current) return;
+        }
+      }
+    } catch {
+      if (!cancelled.current) {
+        setPhase('expired');
+        setSession(null);
+      }
+    } finally {
+      minting.current = false;
     }
   }, []);
 
@@ -110,17 +145,11 @@ export default function PairingCodeSheet({
     };
   }, [visible, mint]);
 
+  // Countdown only. When a code runs out, `mint`'s loop is already minting the
+  // next one, so the sheet never drops to an expired state on its own.
   useEffect(() => {
     if (!visible || phase !== 'waiting') return;
-    const t = setInterval(() => {
-      const t0 = Date.now();
-      setNow(t0);
-      const live = currentPairingSession(t0);
-      if (!live) {
-        setPhase('expired');
-        setSession(null);
-      }
-    }, 500);
+    const t = setInterval(() => setNow(Date.now()), 500);
     return () => clearInterval(t);
   }, [visible, phase]);
 
@@ -219,7 +248,7 @@ export default function PairingCodeSheet({
                 disabled={!canBiometric && !canPasscode}
                 style={({ pressed }) => [
                   styles.btn,
-                  { backgroundColor: theme.brand, opacity: !canBiometric && !canPasscode ? 0.4 : pressed ? 0.85 : 1 },
+                  { backgroundColor: theme.primary, opacity: !canBiometric && !canPasscode ? 0.4 : pressed ? 0.85 : 1 },
                 ]}
                 accessibilityLabel={canBiometric ? 'Show QR Code' : 'Enter passcode'}
               >
@@ -237,7 +266,7 @@ export default function PairingCodeSheet({
         <View style={styles.qrScreen} testID="pairingCodeSheet">
           <StatusBar barStyle="dark-content" />
 
-          <View style={[styles.qrHeader, { paddingTop: insets.top + 8 }]}>
+          <View style={[styles.qrHeader, { paddingTop: topInset + 8 }]}>
             <Pressable onPress={onClose} hitSlop={10} accessibilityLabel="Close" style={styles.iconBtn}>
               <ChevronLeftIcon size={22} color="#0B0B12" />
             </Pressable>
@@ -277,7 +306,7 @@ export default function PairingCodeSheet({
                   <QrCode value={session.uri} size={QRF - 40} />
                 ) : (
                   <Text style={styles.qrSub} testID="pairingExpired">
-                    {phase === 'done' ? 'Device paired' : 'That code has expired.'}
+                    {phase === 'done' ? 'Device paired' : 'Could not create a code. Check your connection and try again.'}
                   </Text>
                 )}
               </View>
@@ -441,6 +470,6 @@ const styles = StyleSheet.create({
     flex: 1, height: 52, borderRadius: 26,
     backgroundColor: '#F1F2F6', alignItems: 'center', justifyContent: 'center',
   },
-  qrBtnPrimary: { backgroundColor: '#6C63FF' },
+  qrBtnPrimary: { backgroundColor: '#5B4BFF' },
   qrBtnText: { fontSize: 15, fontFamily: 'Inter-600', fontWeight: '600', color: '#0B0B12' },
 });

@@ -217,7 +217,7 @@ export default function PairVerifyScreen({
           {stage === 'success' ? (
             <Pressable
               onPress={onOpenWallet}
-              style={({ pressed }) => [styles.primary, { backgroundColor: theme.brand, opacity: pressed ? 0.85 : 1 }]}
+              style={({ pressed }) => [styles.primary, { backgroundColor: theme.primary, opacity: pressed ? 0.85 : 1 }]}
               accessibilityLabel="Open Wallet"
             >
               <Text style={styles.primaryText}>Open Wallet</Text>
@@ -238,7 +238,7 @@ export default function PairVerifyScreen({
                   style={({ pressed }) => [
                     styles.primary,
                     {
-                      backgroundColor: theme.brand,
+                      backgroundColor: theme.primary,
                       opacity: digits.length !== LEN ? 0.4 : pressed ? 0.85 : 1,
                     },
                   ]}

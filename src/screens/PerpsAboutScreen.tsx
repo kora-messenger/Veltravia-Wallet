@@ -25,7 +25,7 @@ import Svg, { Circle, Path } from 'react-native-svg';
 import { useTheme } from '../theme/ThemeProvider';
 
 // App violet (#6C63FF) darkened to Trust's button depth (matches Perps CTAs).
-const VIOLET_DEEP = '#5147E6';
+const VIOLET_DEEP = '#5B4BFF'; // one sharp button violet app-wide (Ijezie, 27 Nov 2026)
 
 /**
  * Optional art per step. Add the PNG and uncomment its require() line; a missing

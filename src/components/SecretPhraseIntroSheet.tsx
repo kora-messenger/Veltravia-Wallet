@@ -74,7 +74,7 @@ export default function SecretPhraseIntroSheet({
             onPress={onUnderstand}
             style={({ pressed }) => [
               styles.cta,
-              { backgroundColor: theme.brand, opacity: pressed ? 0.9 : 1 },
+              { backgroundColor: theme.primary, opacity: pressed ? 0.9 : 1 },
             ]}
             testID="phraseIntroUnderstand"
           >

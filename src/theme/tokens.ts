@@ -14,6 +14,12 @@ export const palette = {
   // Brand
   violet: '#6C63FF',
   blue: '#4A90D9',
+  // Button violet (Ijezie, 27 Nov 2026: "sharp and professional, not dull").
+  // Same hue as the brand, deeper and more saturated, so white labels clear
+  // 4.5:1 (5.39:1 here; the brand violet only reaches 4.32:1). Accents keep
+  // using `violet`; primary buttons use this.
+  primary: '#5B4BFF',
+  primaryPressed: '#4636E8',
 
   // Semantic
   green: '#1DB88E',
@@ -72,6 +78,8 @@ export const palette = {
 export type Theme = {
   mode: 'light' | 'dark';
   brand: string;
+  primary: string;
+  primaryPressed: string;
   brandGradient: readonly [string, string];
   buttonGradient: readonly [string, string];
   background: string;
@@ -91,6 +99,8 @@ export const themes: Record<'light' | 'dark', Theme> = {
   light: {
     mode: 'light',
     brand: palette.violet,
+    primary: palette.primary,
+    primaryPressed: palette.primaryPressed,
     brandGradient: [palette.violet, palette.blue],
     buttonGradient: palette.button as unknown as readonly [string, string],
     background: palette.light.background,
@@ -108,6 +118,8 @@ export const themes: Record<'light' | 'dark', Theme> = {
   dark: {
     mode: 'dark',
     brand: palette.violet,
+    primary: palette.primary,
+    primaryPressed: palette.primaryPressed,
     brandGradient: [palette.violet, palette.blue],
     buttonGradient: palette.button as unknown as readonly [string, string],
     background: palette.dark.background,

@@ -20,7 +20,7 @@ import {
 } from '../services/perpsVenues';
 
 // App violet darkened to Trust's button depth (matches Perps CTAs).
-const VIOLET_DEEP = '#5147E6';
+const VIOLET_DEEP = '#5B4BFF'; // one sharp button violet app-wide (Ijezie, 27 Nov 2026)
 
 const VENUE_INFO: Record<PerpsVenue, {
   name: string;

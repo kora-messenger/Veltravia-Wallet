@@ -40,7 +40,7 @@ import {
 const GREEN = '#158444';
 const RED = '#D63232';
 // App violet (#6C63FF) darkened to Trust's button depth for Perps CTAs.
-const VIOLET_DEEP = '#5147E6';
+const VIOLET_DEEP = '#5B4BFF'; // one sharp button violet app-wide (Ijezie, 27 Nov 2026)
 const FOOTER_CLEAR = 190; // Long/Short pills + floating tab bar
 
 function usd(n: number) {

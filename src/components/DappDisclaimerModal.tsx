@@ -65,7 +65,7 @@ export default function DappDisclaimerModal({ visible, onCancel, onConfirm }: Pr
               style={[
                 styles.check,
                 accepted
-                  ? { backgroundColor: theme.brand, borderColor: theme.brand }
+                  ? { backgroundColor: theme.primary, borderColor: theme.primary }
                   : { borderColor: dark ? '#4A5070' : '#C4C6D2' },
               ]}
             >
@@ -94,7 +94,7 @@ export default function DappDisclaimerModal({ visible, onCancel, onConfirm }: Pr
               accessibilityRole="button"
               accessibilityLabel="Confirm"
               disabled={!accepted}
-              style={({ pressed }) => [styles.btnConfirm, { backgroundColor: theme.brand, opacity: !accepted ? 0.45 : pressed ? 0.85 : 1 }]}
+              style={({ pressed }) => [styles.btnConfirm, { backgroundColor: theme.primary, opacity: !accepted ? 0.45 : pressed ? 0.85 : 1 }]}
               onPress={accepted ? onConfirm : undefined}
             >
               <Text style={styles.btnConfirmText}>Confirm</Text>

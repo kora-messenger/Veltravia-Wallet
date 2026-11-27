@@ -186,7 +186,7 @@ export default function ImportCryptoScreen() {
     scrollX.interpolate({ inputRange: [0, width], outputRange: i === 0 ? [1, 0] : [0, 1], extrapolate: 'clamp' });
 
   const importBtn = (onPress: () => void) => (
-    <Pressable style={({ pressed }) => [styles.importBtn, { backgroundColor: theme.brand, opacity: pressed ? 0.85 : 1 }]} onPress={onPress}>
+    <Pressable style={({ pressed }) => [styles.importBtn, { backgroundColor: theme.primary, opacity: pressed ? 0.85 : 1 }]} onPress={onPress}>
       <Text style={styles.importText}>Import</Text>
     </Pressable>
   );

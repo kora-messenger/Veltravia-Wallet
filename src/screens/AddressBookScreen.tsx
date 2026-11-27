@@ -104,7 +104,7 @@ export default function AddressBookScreen() {
               multiline
               style={[styles.input, { color: theme.ink, borderColor: theme.ink, opacity: 1 }]}
             />
-            <Pressable style={[styles.saveBtn, { backgroundColor: theme.brand }]} onPress={save}>
+            <Pressable style={[styles.saveBtn, { backgroundColor: theme.primary }]} onPress={save}>
               <Text style={styles.saveBtnText}>Save</Text>
             </Pressable>
           </Pressable>

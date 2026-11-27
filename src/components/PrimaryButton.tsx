@@ -70,7 +70,12 @@ export default function PrimaryButton({
 }) {
   const { theme } = useTheme();
   const DEPTH = height < 40 ? 4 : DEPTH_FULL;
-  const [from, to] = theme.buttonGradient as unknown as [string, string];
+  // Solid, saturated violet (Ijezie, 27 Nov 2026: "sharp and professional, not
+  // dull"). It used to be a violet→blue gradient under a 34% white gloss, which
+  // read soft and washed out. One flat fill, a faint top highlight for depth,
+  // and a darker side slab.
+  const from = theme.primary ?? theme.brand;
+  const to = theme.primaryPressed ?? shade(from, 0.22);
 
   // 0 = resting, 1 = fully pressed
   const press = useRef(new Animated.Value(0)).current;
@@ -135,17 +140,12 @@ export default function PrimaryButton({
       <Animated.View
         style={[styles.face, { height, borderRadius: height / 2.6, transform: [{ translateY: faceY }] }]}
       >
-        <LinearGradient
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 1 }}
-          colors={[from, to]}
-          style={StyleSheet.absoluteFill}
-        />
-        {/* glossy top highlight */}
+        <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: from }]} />
+        {/* faint top highlight: enough to read as a physical key, not a gloss */}
         <LinearGradient
           pointerEvents="none"
-          colors={['rgba(255,255,255,0.34)', 'rgba(255,255,255,0.0)']}
-          style={[styles.gloss, { height: height * 0.52, borderTopLeftRadius: height / 2.6, borderTopRightRadius: height / 2.6 }]}
+          colors={['rgba(255,255,255,0.14)', 'rgba(255,255,255,0.0)']}
+          style={[styles.gloss, { height: height * 0.42, borderTopLeftRadius: height / 2.6, borderTopRightRadius: height / 2.6 }]}
         />
         {/* crisp inner top edge line */}
         <View pointerEvents="none" style={[styles.edgeLine, { borderTopLeftRadius: height / 2.6, borderTopRightRadius: height / 2.6 }]} />

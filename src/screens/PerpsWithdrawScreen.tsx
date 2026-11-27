@@ -35,7 +35,7 @@ import {
   percentForAmount, withdrawState, type WithdrawNetworkId,
 } from '../services/perpsWithdraw';
 
-const VIOLET_DEEP = '#5147E6';
+const VIOLET_DEEP = '#5B4BFF'; // one sharp button violet app-wide (Ijezie, 27 Nov 2026)
 const RED = '#D63232';
 const usd = (n: number) => `$${n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 const usdc = (n: number) => `${n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} USDC`;

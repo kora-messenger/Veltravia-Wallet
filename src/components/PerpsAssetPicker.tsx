@@ -136,7 +136,7 @@ export default function PerpsAssetPicker({
       <View style={[s.footer, { paddingBottom: Math.max(insets.bottom, 16) }]}>
         <Pressable
           onPress={() => onDone(picked)}
-          style={({ pressed }) => [s.done, { backgroundColor: theme.brand, opacity: pressed ? 0.85 : 1 }]}
+          style={({ pressed }) => [s.done, { backgroundColor: theme.primary, opacity: pressed ? 0.85 : 1 }]}
           accessibilityLabel={picked.length ? `Done, ${picked.length} selected` : 'Done'}
           testID="assetDone"
         >

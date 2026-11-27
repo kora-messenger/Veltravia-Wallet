@@ -115,7 +115,7 @@ export default function DevicesScreen() {
 
         <Pressable
           onPress={() => setPairingOpen(true)}
-          style={[styles.action, { backgroundColor: theme.brand }]}
+          style={[styles.action, { backgroundColor: theme.primary }]}
           accessibilityRole="button"
         >
           <Text style={styles.actionText}>Pair a new device</Text>

@@ -116,7 +116,7 @@ export default function BiometricVerify({
             accessibilityLabel="Try biometrics again"
             hitSlop={10}
             onPress={onRetry}
-            style={({ pressed }) => [styles.primary, { backgroundColor: theme.brand, opacity: pressed ? 0.85 : 1 }]}
+            style={({ pressed }) => [styles.primary, { backgroundColor: theme.primary, opacity: pressed ? 0.85 : 1 }]}
           >
             <Text style={styles.primaryText}>{face ? 'Try Face again' : 'Try fingerprint again'}</Text>
           </Pressable>

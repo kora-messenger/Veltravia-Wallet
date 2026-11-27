@@ -408,7 +408,7 @@ const styles = StyleSheet.create({
   },
   statePrimary: {
     marginTop: 22, height: 48, paddingHorizontal: 30, borderRadius: 24,
-    backgroundColor: '#6C63FF', alignItems: 'center', justifyContent: 'center',
+    backgroundColor: '#5B4BFF', alignItems: 'center', justifyContent: 'center',
   },
   statePrimaryText: { color: WHITE, fontSize: 15, fontFamily: 'Inter-600', fontWeight: '600' },
   stateLink: { color: 'rgba(255,255,255,0.85)', fontSize: 14, fontFamily: 'Inter-500', marginTop: 16 },

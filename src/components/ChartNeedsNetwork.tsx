@@ -46,7 +46,7 @@ export default function ChartNeedsNetwork({
           hitSlop={8}
           style={({ pressed }) => [
             styles.retry,
-            { backgroundColor: theme.brand, opacity: retrying ? 0.5 : pressed ? 0.85 : 1 },
+            { backgroundColor: theme.primary, opacity: retrying ? 0.5 : pressed ? 0.85 : 1 },
           ]}
         >
           <Text style={styles.retryText}>{retrying ? 'Checking…' : 'Retry'}</Text>

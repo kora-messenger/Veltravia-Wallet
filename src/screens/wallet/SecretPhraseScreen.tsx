@@ -175,7 +175,7 @@ export default function SecretPhraseScreen({ onBack }: { onBack: () => void }) {
             style={[
               styles.checkBox,
               backedUp
-                ? { backgroundColor: theme.brand, borderColor: theme.brand }
+                ? { backgroundColor: theme.primary, borderColor: theme.primary }
                 : { borderColor: theme.inkMuted },
             ]}
           >
@@ -189,7 +189,7 @@ export default function SecretPhraseScreen({ onBack }: { onBack: () => void }) {
           disabled={!backedUp || finishing}
           style={({ pressed }) => [
             styles.done,
-            { backgroundColor: theme.brand, opacity: !backedUp ? 0.4 : pressed ? 0.9 : 1 },
+            { backgroundColor: theme.primary, opacity: !backedUp ? 0.4 : pressed ? 0.9 : 1 },
           ]}
           testID="phraseDone"
         >

@@ -20,7 +20,7 @@ import { depositToPerps } from '../services/perpsAccount';
 const usd = (n: number) => `$${n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
 // App violet (#6C63FF) darkened to Trust's button depth for Perps CTAs.
-const VIOLET_DEEP = '#5147E6';
+const VIOLET_DEEP = '#5B4BFF'; // one sharp button violet app-wide (Ijezie, 27 Nov 2026)
 
 export default function PerpsDepositScreen() {
   const { theme } = useTheme();
