@@ -56,6 +56,12 @@ export function closeTab(id: string) {
   set({ ...state, tabs: state.tabs.filter((t) => t.id !== id) });
 }
 
+/** Empty the tab list (the tabs screen's "Close all tabs"). */
+export function closeAllTabs() {
+  if (state.tabs.length === 0) return;
+  set({ ...state, tabs: [] });
+}
+
 export function isFavorite(url: string): boolean {
   return state.favorites.includes(hostOf(url));
 }

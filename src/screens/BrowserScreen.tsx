@@ -329,11 +329,18 @@ export default function BrowserScreen() {
               <View style={{ flex: 1 }} />
             </>
           ) : null}
-          {!isWeb && <View style={[styles.circle, { backgroundColor: circleBg }]}>
-            <View style={[styles.tabBox, { borderColor: ink }]}>
-              <Text style={[styles.tabNum, { color: ink }]}>{Math.max(tabs.length, 1)}</Text>
-            </View>
-          </View>}
+          {!isWeb && (
+            <Pressable
+              onPress={() => navigation.navigate('BrowserTabs')}
+              accessibilityRole="button"
+              accessibilityLabel={`Open tabs, ${Math.max(tabs.length, 1)} open`}
+              style={[styles.circle, { backgroundColor: circleBg }]}
+            >
+              <View style={[styles.tabBox, { borderColor: ink }]}>
+                <Text style={[styles.tabNum, { color: ink }]}>{Math.max(tabs.length, 1)}</Text>
+              </View>
+            </Pressable>
+          )}
 
           {!isWeb && <View style={[styles.navPill, { backgroundColor: circleBg }]}>
             <Pressable disabled={!canBack} onPress={() => webRef.current?.goBack()} hitSlop={8} style={styles.navBtn}>

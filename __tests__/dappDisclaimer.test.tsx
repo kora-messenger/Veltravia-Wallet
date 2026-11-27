@@ -10,6 +10,8 @@ jest.mock('../src/components/Toast', () => ({ showToast: jest.fn() }));
 const mockOpenInBrowser = jest.fn((url: string, opts?: { dapp?: boolean }) => true);
 jest.mock('../src/services/browserState', () => ({
   openInBrowser: (url: string, opts?: { dapp?: boolean }) => mockOpenInBrowser(url, opts),
+  // The Discover bottom bar shows the live open-tab count.
+  useBrowserState: () => ({ tabs: [], favorites: [] }),
 }));
 
 import DiscoverScreen from '../src/screens/DiscoverScreen';

@@ -32,6 +32,7 @@ import {
   type TrendingToken, type Dapp, type Prediction, type DiscoverSearchResult,
 } from '../services/discoverData';
 import { addRecent, clearRecents, useRecents, type RecentItem } from '../services/discoverRecents';
+import { useBrowserState } from '../services/browserState';
 
 type Page = 'tokens' | 'dapps';
 type Filter = 'all' | 'tokens' | 'predictions' | 'dapps';
@@ -184,6 +185,8 @@ export default function DiscoverScreen() {
   const { width } = useWindowDimensions();
   const recents = useRecents();
   const navigation = useNavigation<any>();
+  const { tabs } = useBrowserState();
+  const tabCount = tabs.length;
 
   const [page, setPage] = useState<Page>('tokens');
   const pagerRef = useRef<{ scrollTo: (o: { x: number; animated?: boolean }) => void } | null>(null);
@@ -425,11 +428,21 @@ export default function DiscoverScreen() {
 
       {/* ---- bottom search bar ---- */}
       <View style={[styles.barWrap, { bottom: barBottom }]} pointerEvents="box-none">
-        <View style={[styles.counter, { backgroundColor: dark ? theme.surfaceAlt : '#EEEEF0' }]}>
+        {/* Open-tab counter (Ijezie, 27 Nov 2026): the real number of tabs,
+            and the way into the tabs screen. */}
+        <Pressable
+          onPress={() => navigation.navigate('BrowserTabs')}
+          accessibilityRole="button"
+          accessibilityLabel={`Open tabs, ${tabCount} open`}
+          style={({ pressed }) => [
+            styles.counter,
+            { backgroundColor: dark ? theme.surfaceAlt : '#EEEEF0', opacity: pressed ? 0.7 : 1 },
+          ]}
+        >
           <View style={[styles.counterBox, { borderColor: theme.ink }]}>
-            <Text style={[styles.counterText, { color: theme.ink }]}>0</Text>
+            <Text style={[styles.counterText, { color: theme.ink }]}>{tabCount}</Text>
           </View>
-        </View>
+        </Pressable>
         <View style={[styles.field, { backgroundColor: dark ? theme.surfaceAlt : '#EEEEF0' }]}>
           <SearchIcon size={18} color={theme.inkMuted} />
           <TextInput

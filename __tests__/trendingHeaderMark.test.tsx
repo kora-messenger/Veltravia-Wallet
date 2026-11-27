@@ -24,7 +24,10 @@ jest.mock('../src/theme/ThemeProvider', () => ({
   }),
 }));
 jest.mock('../src/components/Toast', () => ({ showToast: jest.fn() }));
-jest.mock('../src/services/browserState', () => ({ openInBrowser: jest.fn(() => true) }));
+jest.mock('../src/services/browserState', () => ({
+  openInBrowser: jest.fn(() => true),
+  useBrowserState: () => ({ tabs: [], favorites: [] }),
+}));
 
 import DiscoverScreen from '../src/screens/DiscoverScreen';
 import { TrendingIcon } from '../src/components/icons';

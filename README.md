@@ -100,6 +100,18 @@ The Perps tab is the real Perps home (Trust parity), no longer the educational p
 - **Deposit / Withdraw screen** (`PerpsDepositScreen`): moves stablecoin between the main wallet and Perps; Max button, amount validated against the source balance, over-limit message. Real settlement goes through `api.veltraviawallet.com` once the Wallet Core signing bridge ships.
 - **Header and lists:** history and gear circles on the left, centered "Perps", search on the right. Sections Popular, New, Crypto, Stocks, Forex and Meme, each row a logo, symbol, leverage pill, 24h volume, a green/red sparkline, price and 24h change, with Trust's price precision. Floating green Long / red Short pills sit above the tab bar. Market data is a local dataset (`perpsMarkets.ts`) pending the backend feed.
 
+### The tabs screen (27 Nov 2026)
+
+The bottom-left counter on Discover was a hard-coded "0". It now shows the real number of open tabs and opens the tabs screen; the counter in the in-app browser opens it too.
+
+- **`BrowserTabsScreen`** (route `BrowserTabs`, slides up): header capsule with 14 dp side margins and 34 dp height — X left, a two-segment pill centred (open tabs | favourites), 3-dot right. Measured from Trust's 461×1024 capture (1 dp = 1.28 px).
+- **Empty state** is the Activity robot (`no-activity-robot.png`, light + dark), not a flying saucer: 128 dp art, "No tabs", "Your open tabs will appear here" — the same voice as "No activity yet".
+- **3-dot** is genuinely disabled while nothing is open: dimmed icon, `disabled`, `accessibilityState.disabled`, no press handler. With a tab open it opens a sheet with New tab and Close all tabs.
+- **With tabs** a two-column grid of cards (initial, title, host, close), tapping a card reopens that tab in the browser. The favourites segment lists saved hosts (empty: "No favorites yet"), tapping one opens it.
+- **New tab** is the round 46 dp "+" at the bottom, 23 dp above the safe area, opening a blank browser tab.
+- **`closeAllTabs()`** added to `browserState` for the menu row.
+- Tests: `__tests__/browserTabs.test.tsx` (4) and `__tests__/discoverTabCounter.test.tsx` (3) — the robot asset, the disabled/enabled 3-dot, the live count (0, 2), and the counter opening the screen. Suite: 681 green.
+
 ### The delete key uses the supplied backspace art (27 Nov 2026)
 
 - **Asset** — `assets/brand/backspace.png`, from the supplied 512×512 artwork: the key shape with its X, normalised to white-on-alpha on a 384 px square, 9 KB, bundled. The X in that art is a *transparent hole* in the shape, not a second colour, so one `tintColor` colours the whole glyph and the X reads as the surface behind it.

@@ -56,6 +56,7 @@ import ImportCryptoScreen from '../screens/ImportCryptoScreen';
 import ScanQrScreen from '../screens/ScanQrScreen';
 import NotificationSheet from '../components/NotificationSheet';
 import LockScreen from '../screens/LockScreen';
+import BrowserTabsScreen from '../screens/BrowserTabsScreen';
 import { setAppLocked } from '../core/security/appLockState';
 import { registerBrowserNavigator } from '../services/browserState';
 import BrowserScreen from '../screens/BrowserScreen';
@@ -101,6 +102,7 @@ export type RootStackParamList = {
   Activity: undefined;
   Discover: undefined;
   Browser: { tabId: string; url: string };
+  BrowserTabs: undefined;
   BalanceDetails: undefined;
   AiChat: { mode?: 'support' | 'fresh' } | undefined;
   Buy: { pickedCurrency?: string } | undefined;
@@ -352,6 +354,7 @@ export default function Navigation() {
         <Stack.Screen name="Activity" component={ActivityScreen} options={{ animation: 'slide_from_right' }} />
         <Stack.Screen name="Discover" component={DiscoverScreen} options={{ animation: 'fade', gestureEnabled: false }} />
         <Stack.Screen name="Browser" component={BrowserScreen} options={{ animation: 'slide_from_bottom', gestureEnabled: false }} />
+        <Stack.Screen name="BrowserTabs" component={BrowserTabsScreen} options={{ animation: 'slide_from_bottom' }} />
         <Stack.Screen name="BalanceDetails" component={BalanceDetailsScreen} options={{ animation: 'slide_from_right' }} />
         <Stack.Screen name="Buy" component={BuyScreen} options={{ animation: 'slide_from_right' }} />
         <Stack.Screen name="SelectCurrency" component={SelectCurrencyScreen} options={{ animation: 'slide_from_right' }} />
