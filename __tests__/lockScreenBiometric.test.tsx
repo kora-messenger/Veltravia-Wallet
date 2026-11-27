@@ -49,7 +49,7 @@ function JestTimers() {
 const mount = async () => {
   let tree: any;
   await act(async () => {
-    tree = renderer.create(<LockScreen onUnlock={jest.fn()} onScan={jest.fn()} />);
+    tree = renderer.create(<LockScreen onUnlock={jest.fn()} />);
   });
   return tree;
 };

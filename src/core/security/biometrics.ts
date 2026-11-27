@@ -53,10 +53,14 @@ export async function promptBiometrics(
   // Full Trust-style prompt branding: title/subtitle we control, and a
   // "Use passcode" negative button so the OS sheet never falls back to
   // the vendor default ("Authentication required" / "PIN" on One UI).
+  //
+  // ONE body line only (Ijezie, 27 Nov 2026): subtitle and description were
+  // both set to the same string, so the system sheet rendered "Unlock your
+  // wallet" twice under the title. Android shows subtitle and description as
+  // separate rows, so they must never carry the same text.
   const prompt = {
     title,
     subtitle,
-    description: subtitle,
     cancel: 'Use passcode',
   };
   try {

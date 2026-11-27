@@ -396,10 +396,7 @@ export default function Navigation() {
       // Opaque, topmost layer. Sheets are AppModals and unmount while locked,
       // so this is the only passcode / fingerprint surface on screen.
       <View style={[StyleSheet.absoluteFill, { zIndex: 9999, elevation: 9999, backgroundColor: theme.background }]}>
-        <LockScreen
-          onUnlock={unlock}
-          onScan={() => (navigationRef.current as any)?.navigate('ScanQr')}
-        />
+        <LockScreen onUnlock={unlock} />
       </View>
     )}
     </View>

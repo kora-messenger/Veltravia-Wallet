@@ -19,7 +19,7 @@ import { View, Text, Image, Pressable, StyleSheet, Animated, Easing, StatusBar, 
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTheme } from '../theme/ThemeProvider';
 import BiometricVerify, { type BiometricVerifyState } from '../components/BiometricVerify';
-import { FingerprintIcon, BackspaceIcon, ScanFaceIcon, ScanIcon } from '../components/icons';
+import { FingerprintIcon, BackspaceIcon, ScanFaceIcon } from '../components/icons';
 import { verifyPasscode } from '../core/storage/passcode';
 import { isBiometricsSupported, isBiometricUnlockEnabled, promptBiometrics, getBiometryType, type BiometryType } from '../core/security/biometrics';
 import { setFlagSecure } from '../core/security';
@@ -32,11 +32,11 @@ const MAX_ATTEMPTS = 5;
 const LOCKOUT_MS = 30_000;
 
 /**
- * onScan opens the QR scanner WITHOUT unlocking (Trust parity: the lock
- * screen has a scan icon at the bottom-left; the scanner is the one surface
- * the app lock does not cover).
+ * No scan shortcut on this screen (Ijezie, 27 Nov 2026): the bottom-left
+ * scanner button that bypassed the app lock is gone, so the passcode keypad is
+ * the only thing on the lock screen.
  */
-export default function LockScreen({ onUnlock, onScan }: { onUnlock: () => void; onScan: () => void }) {
+export default function LockScreen({ onUnlock }: { onUnlock: () => void }) {
   const { theme } = useTheme();
   const [value, setValue] = useState('');
   const [error, setError] = useState('');
@@ -293,13 +293,6 @@ export default function LockScreen({ onUnlock, onScan }: { onUnlock: () => void;
           </Pressable>
         ))}
       </View>
-      <Pressable
-        accessibilityLabel="Scan QR code"
-        onPress={onScan}
-        style={({ pressed }) => [styles.scanBtn, { backgroundColor: theme.mode === 'dark' ? '#1D2133' : '#EEEEF0', opacity: pressed ? 0.7 : 1 }]}
-      >
-        <ScanIcon size={24} color={theme.ink} />
-      </Pressable>
       {bioState !== 'idle' && (
         <BiometricVerify
           state={bioState}
@@ -333,5 +326,4 @@ const styles = StyleSheet.create({
   pad: { flexDirection: 'row', flexWrap: 'wrap', paddingHorizontal: 36, paddingBottom: 24 },
   key: { width: '33.333%', height: 76, alignItems: 'center', justifyContent: 'center' },
   keyText: { fontFamily: 'Inter-600', fontSize: 30, lineHeight: 36 },
-  scanBtn: { position: 'absolute', left: 28, bottom: 20, width: 52, height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center' },
 });
