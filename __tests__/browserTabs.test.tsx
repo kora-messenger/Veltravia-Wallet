@@ -6,7 +6,7 @@
  */
 import React from 'react';
 import renderer, { act } from 'react-test-renderer';
-import { Image } from 'react-native';
+import { Image, View } from 'react-native';
 
 jest.mock('../src/theme/ThemeProvider', () => ({
   useTheme: () => ({
@@ -32,7 +32,6 @@ jest.mock('react-native-safe-area-context', () => ({
 jest.mock('@react-navigation/native', () => ({
   useNavigation: () => mockNav,
 }));
-jest.mock('../src/components/AppModal', () => ({ children }: any) => <>{children}</>);
 
 const mockNav = { navigate: jest.fn(), goBack: jest.fn() };
 
@@ -106,6 +105,45 @@ describe('tabs screen, one tab open', () => {
     );
     await act(async () => open.props.onPress());
     expect(mockNav.navigate).toHaveBeenCalledWith('Browser', { tabId: tab.id, url: tab.url });
+    await act(async () => tree.unmount());
+  });
+});
+
+describe('the 3-dot popover', () => {
+  it('opens a small anchored card with one row: Close all tabs', async () => {
+    openTab('pancakeswap.fi');
+    const tree = await mount();
+    await act(async () => dots(tree).props.onPress());
+    const row = tree.root.find(
+      (n: any) => n.props?.accessibilityLabel === 'Close all tabs' && typeof n.props?.onPress === 'function',
+    );
+    expect(row).toBeTruthy();
+    // Anchored card, not a bottom sheet: 220x55 dp capsule 16 dp from the right.
+    // View renders a wrapper too, so match on the positioning that only the
+    // card carries.
+    const flatOf = (n: any) => [].concat(n.props.style || []).reduce((acc: any, st: any) => ({ ...acc, ...(st || {}) }), {});
+    const card = tree.root.findAllByType(View).filter((n: any) => flatOf(n).right === 16);
+    expect(card.length).toBe(1);
+    const flat = flatOf(card[0]);
+    expect(flat.right).toBe(16);
+    expect(flat.borderRadius).toBe(27.5);
+    expect(flat.top).toBe(51);
+    // No second row: the sheet's "New tab" is gone.
+    expect(textOf(tree)).not.toContain('New tab');
+    await act(async () => tree.unmount());
+  });
+
+  it('closes every tab and falls back to the empty state', async () => {
+    openTab('pancakeswap.fi');
+    openTab('aave.com');
+    const tree = await mount();
+    await act(async () => dots(tree).props.onPress());
+    const row = tree.root.find(
+      (n: any) => n.props?.accessibilityLabel === 'Close all tabs' && typeof n.props?.onPress === 'function',
+    );
+    await act(async () => row.props.onPress());
+    expect(textOf(tree)).toContain('No tabs');
+    expect(dots(tree).props.disabled).toBe(true); // menu is dead again
     await act(async () => tree.unmount());
   });
 });

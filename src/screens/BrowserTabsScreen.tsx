@@ -25,7 +25,6 @@ import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useNavigation } from '@react-navigation/native';
 import Svg, { Path, Rect } from 'react-native-svg';
 import { useTheme } from '../theme/ThemeProvider';
-import AppModal from '../components/AppModal';
 import { CloseIcon, MoreIcon, HeartIcon, PlusIcon } from '../components/icons';
 import {
   closeAllTabs, closeTab, hostOf, openInBrowser, useBrowserState,
@@ -211,26 +210,39 @@ export default function BrowserTabsScreen() {
         <PlusIcon size={22} color={theme.ink} />
       </Pressable>
 
-      <AppModal visible={menuOpen} transparent animationType="fade" onRequestClose={() => setMenuOpen(false)}>
-        <Pressable style={styles.backdrop} onPress={() => setMenuOpen(false)} accessibilityLabel="Dismiss menu">
-          <View style={[styles.sheet, { backgroundColor: theme.surface }]}>
-            <Pressable
-              onPress={() => { setMenuOpen(false); navigation.navigate('Browser'); }}
-              accessibilityRole="button"
-              style={styles.sheetRow}
-            >
-              <Text style={[styles.sheetText, { color: theme.ink }]}>New tab</Text>
-            </Pressable>
+      {/* ---- the 3-dot menu: a small anchored popover, as in Trust's capture ----
+          Measured from the 461×1024 screenshot: card x 158..440 (220 dp wide),
+          y 103..174 (55 dp tall) — a full capsule at radius 27.5 dp — sitting
+          9 dp under the header capsule with a 16 dp right margin. One row,
+          "Close all tabs", 25 dp from the left edge. */}
+      {menuOpen && (
+        <>
+          <Pressable
+            style={StyleSheet.absoluteFill}
+            onPress={() => setMenuOpen(false)}
+            accessibilityRole="button"
+            accessibilityLabel="Dismiss menu"
+          />
+          <View
+            style={[
+              styles.menu,
+              {
+                backgroundColor: dark ? theme.surfaceAlt : '#FFFFFF',
+                shadowColor: '#000000',
+              },
+            ]}
+          >
             <Pressable
               onPress={() => { closeAllTabs(); setMenuOpen(false); }}
               accessibilityRole="button"
-              style={styles.sheetRow}
+              accessibilityLabel="Close all tabs"
+              style={({ pressed }) => [styles.menuRow, { opacity: pressed ? 0.6 : 1 }]}
             >
-              <Text style={[styles.sheetText, { color: '#E5484D' }]}>Close all tabs</Text>
+              <Text style={[styles.menuText, { color: theme.ink }]}>Close all tabs</Text>
             </Pressable>
           </View>
-        </Pressable>
-      </AppModal>
+        </>
+      )}
     </SafeAreaView>
   );
 }
@@ -282,8 +294,21 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
 
-  backdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.35)', justifyContent: 'flex-end' },
-  sheet: { borderTopLeftRadius: 20, borderTopRightRadius: 20, paddingVertical: 8, paddingBottom: 24 },
-  sheetRow: { paddingHorizontal: 22, paddingVertical: 16 },
-  sheetText: { fontSize: 16, fontFamily: 'Inter-600', fontWeight: '600' },
+  // Popover, measured off Trust's capture (1 dp = 1.28 px).
+  menu: {
+    position: 'absolute',
+    top: 51,          // header: 8 marginTop + 34 height, + 9 gap
+    right: 16,
+    width: 220,
+    height: 55,
+    borderRadius: 27.5,
+    justifyContent: 'center',
+    zIndex: 30,
+    elevation: 8,
+    shadowOpacity: 0.12,
+    shadowRadius: 16,
+    shadowOffset: { width: 0, height: 6 },
+  },
+  menuRow: { flex: 1, justifyContent: 'center', paddingLeft: 25 },
+  menuText: { fontSize: 15, fontFamily: 'Inter-600', fontWeight: '600' },
 });

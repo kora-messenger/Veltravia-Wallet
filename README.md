@@ -106,11 +106,11 @@ The bottom-left counter on Discover was a hard-coded "0". It now shows the real 
 
 - **`BrowserTabsScreen`** (route `BrowserTabs`, slides up): header capsule with 14 dp side margins and 34 dp height — X left, a two-segment pill centred (open tabs | favourites), 3-dot right. Measured from Trust's 461×1024 capture (1 dp = 1.28 px).
 - **Empty state** is the Activity robot (`no-activity-robot.png`, light + dark), not a flying saucer: 128 dp art, "No tabs", "Your open tabs will appear here" — the same voice as "No activity yet".
-- **3-dot** is genuinely disabled while nothing is open: dimmed icon, `disabled`, `accessibilityState.disabled`, no press handler. With a tab open it opens a sheet with New tab and Close all tabs.
+- **3-dot** is genuinely disabled while nothing is open: dimmed icon, `disabled`, `accessibilityState.disabled`, no press handler. With a tab open it opens a small anchored popover (not a bottom sheet), measured from Trust's capture: white capsule 220×55 dp at radius 27.5 dp, 16 dp from the right edge and 9 dp under the header capsule, with the single row "Close all tabs" 25 dp in from the left. Tapping anywhere outside dismisses it; the row empties the tab list and the screen falls back to the robot.
 - **With tabs** a two-column grid of cards (initial, title, host, close), tapping a card reopens that tab in the browser. The favourites segment lists saved hosts (empty: "No favorites yet"), tapping one opens it.
 - **New tab** is the round 46 dp "+" at the bottom, 23 dp above the safe area, opening a blank browser tab.
 - **`closeAllTabs()`** added to `browserState` for the menu row.
-- Tests: `__tests__/browserTabs.test.tsx` (4) and `__tests__/discoverTabCounter.test.tsx` (3) — the robot asset, the disabled/enabled 3-dot, the live count (0, 2), and the counter opening the screen. Suite: 681 green.
+- Tests: `__tests__/browserTabs.test.tsx` (6) and `__tests__/discoverTabCounter.test.tsx` (3) — the robot asset, the disabled/enabled 3-dot, the live count (0, 2), the counter opening the screen, and the popover's geometry and behaviour. Suite: 683 green.
 
 ### The delete key uses the supplied backspace art (27 Nov 2026)
 
