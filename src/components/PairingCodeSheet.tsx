@@ -70,6 +70,7 @@ export default function PairingCodeSheet({
   const [authNote, setAuthNote] = useState<string | null>(null);
   const cancelled = useRef(false);
   const minting = useRef(false);
+  const restart = useRef(false);
 
   /**
    * Mint a pairing code and keep the sheet live.
@@ -80,8 +81,14 @@ export default function PairingCodeSheet({
    * The `expired` phase now means only one thing: we could not mint at all.
    */
   const mint = useCallback(async () => {
-    if (minting.current) return;
+    // A tap while a code is already on screen asks the running loop for a fresh
+    // one instead of starting a second loop beside it.
+    if (minting.current) {
+      restart.current = true;
+      return;
+    }
     minting.current = true;
+    restart.current = false;
     cancelled.current = false;
     try {
       await ensureGroup();
@@ -101,7 +108,15 @@ export default function PairingCodeSheet({
           setPhase('confirm');
           return;
         }
-        if (result.status === 'cancelled') return;
+        if (result.status === 'cancelled') {
+          // The "New QR Code" button cancels the live session to force a fresh
+          // one; the loop should round again rather than stop.
+          if (restart.current) {
+            restart.current = false;
+            continue;
+          }
+          return;
+        }
         // expired → round again, silently. Three codes in a row that die
         // instantly (bad clock, relay hiccup) must not spin the loop, so give
         // it a beat before the next one.
@@ -375,16 +390,18 @@ export default function PairingCodeSheet({
                   </Pressable>
                   <Pressable
                     onPress={() => {
-                      // A new code is a new invitation: prove presence again.
+                      // Rotate like an expiry does (Ijezie, 27 Nov 2026). The
+                      // live code stays on screen for the moment the relay
+                      // needs, then the loop swaps in the fresh one — no blank
+                      // frame, no second prompt: this sheet is already unlocked.
                       cancelPairingSession();
-                      setSession(null);
                       setJoiner(null);
-                      setPhase('locked');
+                      mint();
                     }}
                     style={({ pressed }) => [styles.qrBtn, styles.qrBtnPrimary, { opacity: pressed ? 0.85 : 1 }]}
-                    accessibilityLabel="Show a new code"
+                    accessibilityLabel="Show a new QR code"
                   >
-                    <Text style={[styles.qrBtnText, { color: '#FFFFFF' }]}>New code</Text>
+                    <Text style={[styles.qrBtnText, { color: '#FFFFFF' }]}>New QR Code</Text>
                   </Pressable>
                 </>
               )}

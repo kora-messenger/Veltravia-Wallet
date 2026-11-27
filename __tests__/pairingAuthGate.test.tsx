@@ -184,23 +184,32 @@ describe('showing a pairing code requires proof of presence', () => {
     await act(async () => tree.unmount());
   });
 
-  it('asks again for a new code instead of reusing the authorisation', async () => {
+  it('rotates the code on "New QR Code" without asking again (Ijezie, 27 Nov 2026)', async () => {
+    jest.useFakeTimers();
     mockAuth.authenticateForPairing.mockResolvedValue({ ok: true, method: 'biometric' });
     const tree = await renderSheet();
     await act(async () => {
       await tree.root.findAll((n) => n.props.accessibilityLabel === 'Show QR Code')[0].props.onPress();
     });
     await settle();
-    expect(findCodes(tree).length).toBeGreaterThan(0);
+    const first = findCodes(tree)[0].props.value;
+    expect(first).toBeTruthy();
 
-    // "New code" returns to the locked state: the old proof is spent.
+    // Same path as an expiry: the loop swaps in a fresh code one relay poll
+    // later, with no second prompt and no blank frame in between.
     await act(async () => {
-      await tree.root.findAll((n) => n.props.accessibilityLabel === 'Show a new code')[0].props.onPress();
+      await tree.root.findAll((n) => n.props.accessibilityLabel === 'Show a new QR code')[0].props.onPress();
     });
-    await settle();
-    expect(findCodes(tree)).toHaveLength(0);
-    expect(tree.root.findAll((n) => n.props.testID === 'pairingLocked').length).toBeGreaterThan(0);
+    expect(tree.root.findAll((n) => n.props.testID === 'pairingLocked')).toHaveLength(0);
+    expect(findCodes(tree)[0].props.value).toBe(first); // still showing while it mints
+    await act(async () => {
+      jest.advanceTimersByTime(3000);
+      for (let i = 0; i < 40; i++) await Promise.resolve();
+    });
+    expect(tree.root.findAll((n) => n.props.testID === 'pairingLocked')).toHaveLength(0);
+    expect(findCodes(tree)[0].props.value).not.toBe(first); // a genuinely new code
     expect(mockAuth.authenticateForPairing).toHaveBeenCalledTimes(1);
     await act(async () => tree.unmount());
+    jest.useRealTimers();
   });
 });
