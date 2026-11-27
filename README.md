@@ -105,8 +105,9 @@ The Perps tab is the real Perps home (Trust parity), no longer the educational p
 - **Asset** — `assets/brand/backspace.png`, from the supplied 512×512 artwork: the key shape with its X, normalised to white-on-alpha on a 384 px square, 9 KB, bundled. The X in that art is a *transparent hole* in the shape, not a second colour, so one `tintColor` colours the whole glyph and the X reads as the surface behind it.
 - **Size** — padded to 0.826 of the icon box, the width the old drawn path had (x 3..21 plus its 1.8 stroke) and the same 1.25:1 key ratio, so the keypad's weight is unchanged.
 - **Where** — `BackspaceIcon` now draws the bitmap, so every keypad that used it does (passcode lock screen, onboarding passcode, AI passcode sheet, Buy, Perps Withdraw). It gained an optional `opacity` prop.
-- **15% black** — both passcode keypads (lock screen and onboarding) draw it at `#000000` with `opacity 0.15`, as asked. Dark mode flips to 15% white because 15% black on `#02070E` is invisible. Worth knowing: on white that lands at about #D9D9D9, roughly 1.4:1 against the background, so it is deliberately almost invisible; 30-40% would be the legible floor if it reads as missing.
-- Tests: `__tests__/backspaceKey.test.tsx` (4) — the keypad asks for `#000000` at 0.15, it renders as an image, and the asset keeps the X hole and white ink (a flattened silhouette would have no interior transparency). Suite: 674 green.
+- **50% black** — both passcode keypads (lock screen and onboarding) draw it at `#000000` with `opacity 0.5`: #808080, 3.95:1 on the white surface, the weight the delete key carried before the artwork swap. Dark mode flips to 50% white (4.6:1 on `#02070E`) because black would vanish there.
+- **Measured ladder** (black over the keypad's white, WCAG contrast): 15% #D9D9D9 1.41:1 · 30% #B2B2B2 2.12:1 · 45% #8C8C8C 3.36:1 (the 3:1 floor for a visible control) · 50% #808080 3.95:1 · 60% #666666 5.74:1. For reference the digits are `theme.ink` at 18.8:1 and the old muted delete key was ~52% (~3.99:1).
+- Tests: `__tests__/backspaceKey.test.tsx` (4) — the keypad asks for `#000000` at 0.5, it renders as an image, and the asset keeps the X hole and white ink (a flattened silhouette would have no interior transparency). Suite: 674 green.
 
 ### Biometric prompt copy and the lock screen (27 Nov 2026)
 

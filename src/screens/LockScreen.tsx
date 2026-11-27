@@ -288,11 +288,13 @@ export default function LockScreen({ onUnlock }: { onUnlock: () => void }) {
             ) : k === 'del' ? (
               <BackspaceIcon
                 size={30}
-                // 15% black, as asked (Ijezie, 27 Nov 2026): a very quiet
-                // delete key. In dark mode black would vanish on #02070E, so
-                // it flips to 15% white there.
+                // 50% black (Ijezie, 27 Nov 2026): 3.95:1 on the keypad's
+                // white surface, the weight the delete key had before, and the
+                // first step that reads clearly without competing with the
+                // near-black digits. Dark mode flips to 50% white, because
+                // black would vanish on #02070E.
                 color={theme.mode === 'dark' ? '#FFFFFF' : '#000000'}
-                opacity={0.15}
+                opacity={0.5}
               />
             ) : (
               <Text style={[styles.keyText, { color: theme.ink }]}>{k}</Text>

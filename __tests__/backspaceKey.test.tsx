@@ -1,9 +1,9 @@
 /**
  * The delete key on the passcode keypad is Ijezie's supplied backspace artwork
- * (27 Nov 2026), drawn at 15% black. The X in that artwork is a transparent hole
+ * (27 Nov 2026), drawn at 50% black. The X in that artwork is a transparent hole
  * in the key shape, so one tint colours the whole glyph — these tests hold both
  * halves of that contract: the asset really has the hole, and the keypad really
- * asks for 15%.
+ * asks for 50%.
  */
 import React from 'react';
 import renderer, { act } from 'react-test-renderer';
@@ -95,18 +95,18 @@ const mountLock = async () => {
 };
 
 describe('the delete key on the passcode keypad', () => {
-  it('draws the supplied artwork at 15% black', async () => {
+  it('draws the supplied artwork at 50% black', async () => {
     const tree = await mountLock();
     const keys = tree.root.findAllByType(BackspaceIcon);
     expect(keys.length).toBe(1);
     expect(keys[0].props.color).toBe('#000000');
-    expect(keys[0].props.opacity).toBe(0.15);
+    expect(keys[0].props.opacity).toBe(0.5);
     await act(async () => tree.unmount());
   });
 
   it('renders it as an image, not the old drawn outline', async () => {
     const tree = await mountLock();
-    const imgs = tree.root.findAllByType(Image).filter((n: any) => n.props.style?.opacity === 0.15);
+    const imgs = tree.root.findAllByType(Image).filter((n: any) => n.props.style?.opacity === 0.5);
     expect(imgs.length).toBe(1);
     expect(imgs[0].props.style).toMatchObject({ width: 30, height: 30, tintColor: '#000000' });
     await act(async () => tree.unmount());
